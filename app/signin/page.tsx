@@ -1,8 +1,9 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import Link from 'next/link'
+import { rememberNextFromUrl, takeNextPath } from '@/lib/nextPath'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -17,6 +18,8 @@ const SESSION_OPTIONS = [
 
 export default function SignInPage() {
   const [email, setEmail] = useState('')
+  // Remember where the driver was heading (e.g. Sell your car) - also kept if they switch to Sign up
+  useEffect(() => { rememberNextFromUrl() }, [])
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
@@ -44,8 +47,7 @@ export default function SignInPage() {
       localStorage.setItem('session_expiry', expiryDate.toISOString())
       localStorage.setItem('session_days', String(selectedDays))
       // Go back to the page that sent the driver here (e.g. Sell your car), otherwise the feed
-      const next = new URLSearchParams(window.location.search).get('next')
-      window.location.href = next && next.startsWith('/') && !next.startsWith('//') ? next : '/feed'
+      window.location.href = takeNextPath() || '/feed'
     }
   }
 

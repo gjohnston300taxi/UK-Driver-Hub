@@ -70,7 +70,7 @@ function SellForm() {
     if (!user) { window.location.href = '/signin?next=' + encodeURIComponent(window.location.pathname + window.location.search); return }
     setUserId(user.id)
     const { data: prof } = await supabase.from('profiles').select('name, region').eq('id', user.id).single()
-    if (!prof?.name || !prof?.region) { window.location.href = '/onboarding'; return }
+    if (!prof?.name || !prof?.region) { window.location.href = '/onboarding?next=' + encodeURIComponent(window.location.pathname + window.location.search); return }
     setRegion(prof.region)
     setEmail(user.email || '')
 

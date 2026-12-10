@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { createClient } from '@supabase/supabase-js'
+import { rememberNextFromUrl, takeNextPath } from '@/lib/nextPath'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -56,6 +57,7 @@ export default function OnboardingPage() {
   const [uploadingImage, setUploadingImage] = useState(false)
 
   useEffect(() => {
+    rememberNextFromUrl()
     checkUser()
   }, [])
 
@@ -77,8 +79,8 @@ export default function OnboardingPage() {
       .single()
 
     if (profile && profile.name && profile.region) {
-      // Already onboarded, redirect to feed
-      window.location.href = '/feed'
+      // Already onboarded: go where they were heading (e.g. Sell your car), otherwise the feed
+      window.location.href = takeNextPath() || '/feed'
       return
     }
 
@@ -162,7 +164,8 @@ export default function OnboardingPage() {
       return
     }
 
-    window.location.href = '/feed'
+    // Done: go where they were heading (e.g. Sell your car), otherwise the feed
+    window.location.href = takeNextPath() || '/feed'
   }
 
   if (loading) {

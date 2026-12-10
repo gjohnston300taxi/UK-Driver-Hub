@@ -8,6 +8,7 @@ import {
   UsedCar, UsedCarContact, SAFETY_TIPS, MOT_CHECK_URL, formatPrice, formatMiles, carTitle, timeAgo,
   card, yellowButton, greyButton, inputStyle,
 } from '@/lib/usedCars'
+import SellCarPrompt from '@/components/SellCarPrompt'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -37,6 +38,7 @@ function UsedCarDetail() {
   const [busy, setBusy] = useState(false)
 
   const [reportOpen, setReportOpen] = useState(false)
+  const [promptOpen, setPromptOpen] = useState(false)
   const [reportReason, setReportReason] = useState('')
   const [reportDone, setReportDone] = useState('')
 
@@ -180,9 +182,9 @@ function UsedCarDetail() {
                 <h2 style={{ fontSize: '17px', margin: '0 0 10px' }}>Contact the seller</h2>
                 {!userId ? (
                   <>
-                    <p style={{ margin: '0 0 12px', color: '#555', fontSize: '14px' }}>Sign in (free) to see the seller's phone number and email.</p>
-                    <Link href={`/signin?next=/marketplace/used-cars/${car.id}`} style={yellowButton}>Sign in to contact</Link>
-                    <Link href="/signup" style={{ ...greyButton, marginLeft: '8px' }}>Join free</Link>
+                    <p style={{ margin: '0 0 12px', color: '#555', fontSize: '14px' }}>Join free (or sign in) to see the seller's phone number and email.</p>
+                    <button onClick={() => setPromptOpen(true)} style={yellowButton}>📞 Contact the seller</button>
+                    <SellCarPrompt open={promptOpen} onClose={() => setPromptOpen(false)} next={`/marketplace/used-cars/${car.id}`} mode="contact" />
                   </>
                 ) : contact ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>

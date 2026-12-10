@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import Link from 'next/link'
+import { rememberNextFromUrl } from '@/lib/nextPath'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -24,6 +25,8 @@ export default function SignUpPage() {
   const [userCountry, setUserCountry] = useState('')
 
   useEffect(() => {
+    // If they came from e.g. "Sell your car", remember it so onboarding sends them back there
+    rememberNextFromUrl()
     checkUserLocation()
   }, [])
 

@@ -7,6 +7,8 @@ import {
   UsedCar, FUELS, UK_REGIONS, formatPrice, formatMiles, carTitle, timeAgo,
   card, yellowButton, greyButton, inputStyle,
 } from '@/lib/usedCars'
+import SellCarPrompt from '@/components/SellCarPrompt'
+import { SELL_PATH } from '@/lib/nextPath'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -17,6 +19,8 @@ type Sort = 'newest' | 'price-low' | 'price-high' | 'miles-low'
 
 export default function UsedCarsPage() {
   const [userId, setUserId] = useState<string | null>(null)
+  const [checkedUser, setCheckedUser] = useState(false)
+  const [promptOpen, setPromptOpen] = useState(false)
   const [cars, setCars] = useState<UsedCar[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -32,7 +36,7 @@ export default function UsedCarsPage() {
   const [sort, setSort] = useState<Sort>('newest')
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data: { user } }) => setUserId(user?.id || null))
+    supabase.auth.getUser().then(({ data: { user } }) => { setUserId(user?.id || null); setCheckedUser(true) })
     loadCars()
   }, [])
 
@@ -83,10 +87,16 @@ export default function UsedCarsPage() {
             <h1 style={{ fontSize: '24px', fontWeight: 'bold', margin: '0 0 4px 0' }}>🚙 Used Cars</h1>
             <p style={{ color: '#666', margin: 0 }}>Taxis and private hire cars for sale by UK drivers. Free to list.</p>
           </div>
-          <Link href={userId ? '/marketplace/used-cars/sell' : '/signin?next=/marketplace/used-cars/sell'} style={{ ...yellowButton, fontSize: '16px', padding: '12px 20px' }}>
-            + Sell your car
-          </Link>
+          <SellButton userId={userId} onPrompt={() => setPromptOpen(true)} style={{ ...yellowButton, fontSize: '16px', padding: '12px 20px' }} />
         </div>
+
+        {/* Invite visitors who aren't signed in to join and sell */}
+        {checkedUser && !userId && (
+          <div style={{ ...card, padding: '12px 16px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', backgroundColor: '#fffbeb', borderColor: '#fde68a' }}>
+            <span style={{ fontSize: '15px' }}>💷 <strong>Got a car to sell?</strong> List it free. Join UK Driver Hub in about a minute.</span>
+            <button onClick={() => setPromptOpen(true)} style={yellowButton}>Join free and sell</button>
+          </div>
+        )}
 
         {/* Filters */}
         <div style={{ ...card, padding: '12px', marginBottom: '16px', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: '10px' }}>
@@ -130,7 +140,7 @@ export default function UsedCarsPage() {
               <>
                 <p style={{ fontSize: '18px', margin: '0 0 8px 0' }}>No cars listed yet.</p>
                 <p style={{ margin: '0 0 16px 0' }}>Selling your taxi or private hire car? Be the first to list it, free.</p>
-                <Link href={userId ? '/marketplace/used-cars/sell' : '/signin?next=/marketplace/used-cars/sell'} style={yellowButton}>+ Sell your car</Link>
+                <SellButton userId={userId} onPrompt={() => setPromptOpen(true)} style={yellowButton} />
               </>
             ) : 'No cars match your search. Try removing a filter.'}
           </div>
@@ -145,8 +155,15 @@ export default function UsedCarsPage() {
           paperwork before you pay anything. Spot something wrong? Use “Report this listing” on the car's page.
         </p>
       </main>
+      <SellCarPrompt open={promptOpen} onClose={() => setPromptOpen(false)} next={SELL_PATH} />
     </div>
   )
+}
+
+// Signed-in drivers go straight to the form; everyone else sees the "join free" pop-up
+function SellButton({ userId, onPrompt, style }: { userId: string | null; onPrompt: () => void; style: React.CSSProperties }) {
+  if (userId) return <Link href={SELL_PATH} style={style}>+ Sell your car</Link>
+  return <button onClick={onPrompt} style={style}>+ Sell your car</button>
 }
 
 function CarCard({ car, mine }: { car: UsedCar; mine: boolean }) {
