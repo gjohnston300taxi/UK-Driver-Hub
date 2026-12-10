@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { createClient } from '@supabase/supabase-js'
 import Link from 'next/link'
 import NewsManager from '@/components/admin/NewsManager'
+import UsedCarsManager from '@/components/admin/UsedCarsManager'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -96,7 +97,7 @@ export default function AdminPage() {
   const [user, setUser] = useState<any>(null)
   const [isAdmin, setIsAdmin] = useState(false)
   const [loading, setLoading] = useState(true)
-  const [activeTab, setActiveTab] = useState<'users' | 'news' | 'blog' | 'companies' | 'marketplace' | 'feedback'>('users')
+  const [activeTab, setActiveTab] = useState<'users' | 'news' | 'blog' | 'companies' | 'marketplace' | 'usedcars' | 'feedback'>('users')
   
   // Data states
   const [users, setUsers] = useState<UserWithEmail[]>([])
@@ -262,6 +263,7 @@ export default function AdminPage() {
             { id: 'blog', label: '📝 Blog' },
             { id: 'companies', label: '🏢 Companies' },
             { id: 'marketplace', label: '🏪 Marketplace' },
+            { id: 'usedcars', label: '🚙 Used Cars' },
             { id: 'feedback', label: '📝 Feedback' }
           ].map(tab => (
             <button
@@ -353,6 +355,9 @@ export default function AdminPage() {
 
         {/* News Tab */}
         {activeTab === 'news' && <NewsManager />}
+
+        {/* Used Cars Tab (driver listings) */}
+        {activeTab === 'usedcars' && <UsedCarsManager />}
 
         {/* Companies Tab */}
         {activeTab === 'companies' && (

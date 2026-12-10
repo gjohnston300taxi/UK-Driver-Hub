@@ -43,7 +43,9 @@ export default function SignInPage() {
       expiryDate.setDate(expiryDate.getDate() + selectedDays)
       localStorage.setItem('session_expiry', expiryDate.toISOString())
       localStorage.setItem('session_days', String(selectedDays))
-      window.location.href = '/feed'
+      // Go back to the page that sent the driver here (e.g. Sell your car), otherwise the feed
+      const next = new URLSearchParams(window.location.search).get('next')
+      window.location.href = next && next.startsWith('/') && !next.startsWith('//') ? next : '/feed'
     }
   }
 

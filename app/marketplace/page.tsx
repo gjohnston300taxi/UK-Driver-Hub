@@ -25,6 +25,7 @@ interface Listing {
 const CATEGORIES = [
   { id: 'all', label: 'All', icon: '🏪' },
   { id: 'insurance', label: 'Insurance', icon: '🛡️' },
+  { id: 'usedcars', label: 'Used Cars (from drivers)', icon: '🚙' },
   { id: 'cars', label: 'Cars for Sale', icon: '🚗' },
   { id: 'parts', label: 'Car Parts', icon: '🔧' }
 ]
@@ -74,6 +75,11 @@ export default function MarketplacePage() {
       window.location.href = '/insurance'
       return
     }
+    // Used Cars has its own pages where drivers list and browse cars
+    if (categoryId === 'usedcars') {
+      window.location.href = '/marketplace/used-cars'
+      return
+    }
     setSelectedCategory(categoryId)
   }
 
@@ -115,6 +121,17 @@ export default function MarketplacePage() {
       <main style={{ maxWidth: '1200px', margin: '0 auto', padding: '16px' }}>
         <h2 style={{ fontSize: '24px', fontWeight: 'bold', margin: '0 0 8px 0' }}>🏪 Marketplace</h2>
         <p style={{ color: '#666', margin: '0 0 20px 0' }}>Exclusive deals and services for taxi drivers</p>
+
+        <a href="/marketplace/used-cars" style={{
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap',
+          backgroundColor: '#111827', color: 'white', borderRadius: '12px', padding: '16px 20px', marginBottom: '20px', textDecoration: 'none'
+        }}>
+          <span>
+            <span style={{ display: 'block', fontSize: '18px', fontWeight: 700 }}>🚙 Used Cars: buy and sell between drivers</span>
+            <span style={{ fontSize: '14px', color: '#d1d5db' }}>Taxis, private hire cars and WAVs listed by UK drivers. Free to list.</span>
+          </span>
+          <span style={{ backgroundColor: '#eab308', color: 'black', padding: '10px 16px', borderRadius: '8px', fontWeight: 600, fontSize: '14px' }}>Browse or sell your car →</span>
+        </a>
 
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '20px' }}>
           {CATEGORIES.map(cat => (
